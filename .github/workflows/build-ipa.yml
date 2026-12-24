@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-15-intel, macos-26-intel, macos-15 ]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -58,7 +62,7 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DouyinDesk-unsigned-ipa
+          name: DouyinDesk-unsigned-ipa-${{ matrix.os }}
           path: DouyinDesk-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
@@ -67,7 +71,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="build-${{ github.run_number }}"
+          TAG="build-${{ github.run_number }}-${{ matrix.os }}"
           gh release create "$TAG" DouyinDesk-unsigned.ipa \
             --title "DouyinDesk $TAG" \
             --notes "未签名 IPA。安装方式：Sideloadly / AltStore 自签，或 TrollStore。"
