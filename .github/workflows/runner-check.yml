@@ -1,0 +1,12 @@
+name: Runner check
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "linux runner ok"; uname -a
